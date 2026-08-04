@@ -65,3 +65,28 @@ jobs:
 
       - name: Audit for Vulnerabilities
         run: npm audit --audit-level=high
+      name: Copilot Security Review
+
+on:
+  pull_request:
+    branches:
+      - dev
+    types:
+      - opened
+      - synchronize
+      - reopened
+jobs:
+  notify-agent:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Call Copilot Agent
+        run: |
+          curl -X POST "${{ secrets.AGENT_ENDPOINT }}" \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ secrets.AGENT_TOKEN }}" \
+          -d '{
+            "repository":"${{ github.repository }}",
+            "prNumber":"${{ github.event.pull_request.number }}",
+            "branch":"${{ github.event.pull_request.base.ref }}"
+          }'
